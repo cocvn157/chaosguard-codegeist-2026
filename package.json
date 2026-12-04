@@ -1,0 +1,39 @@
+{
+  "name": "chaosguard-rovo",
+  "version": "1.0.0",
+  "description": "ChaosGuard Rovo — Deterministic SRE Fault-Injection GameDay Blast-Radius, Error-Budget Burn-Rate Gate, Auto-Abort SLO Tripwire, Dual-Quorum GameDay Clearance Ledger, Teamwork Graph Dependency Mapper, and Rovo MCP JSON-RPC 2.0 Server on Atlassian Forge.",
+  "license": "MIT",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev:ui": "vite --config vite.config.ts",
+    "build:ui": "vite build --config vite.config.ts",
+    "build": "tsc --noEmit && vite build --config vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate:manifest": "node scripts/validate-manifest.mjs",
+    "lint:forge": "node ../codegeist-2026/tools/forge-cli/node_modules/@forge/cli/out/bin/cli.js lint"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/resolver": "^2.0.2",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=20.18.1"
+  }
+}

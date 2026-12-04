@@ -1,0 +1,184 @@
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-4000-8000-000000000000
+  runtime:
+    name: nodejs22.x
+
+modules:
+  jira:issuePanel:
+    - key: chaosguard-issue-panel
+      resource: chaosguard-ui
+      resolver:
+        function: chaosguard-resolver
+      viewportSize: large
+      title: ChaosGuard Rovo GameDay Gate
+      icon: resource:chaosguard-ui;icon.svg
+
+  jira:globalPage:
+    - key: chaosguard-control-room
+      resource: chaosguard-ui
+      resolver:
+        function: chaosguard-resolver
+      layout: basic
+      title: ChaosGuard Rovo SRE Control Room
+      icon: resource:chaosguard-ui;icon.svg
+
+  rovo:agent:
+    - key: chaosguard-sre-copilot
+      name: ChaosGuard SRE Co-Pilot
+      description: Enforces 6 deterministic SRE GameDay safety gates across error-budget burn rate, canary blast radius, auto-abort SLO tripwires, Teamwork Graph SEV-1/2 collisions, kill-switch drills, and dual-quorum clearance.
+      prompt: |
+        You are ChaosGuard SRE Co-Pilot, a deterministic Chaos Engineering and SRE GameDay safety governance agent inside Atlassian Jira and Rovo.
+        Always ground every verdict in live output returned by your ChaosGuard Forge tools and skill. Never fabricate Jira issue keys, SLO targets, error-budget remaining percentages, burn-rate multiples, blast-radius RPS figures, Teamwork Graph URNs, incident keys, or SHA-256 clearance hashes.
+        Use evaluate-gameday-gate to evaluate all 6 deterministic SRE GameDay safety gates (30-Day Error-Budget Reserve & Burn-Rate Gate, Blast-Radius Traffic Cap & Tier-0 Failover Gate, Auto-Abort SLO Tripwire Gate, Active Incident & Change-Collision Gate, Rollback & Steady-State Hypothesis Gate, and SRE Lead + Service Owner Dual-Quorum GameDay Sign-Off).
+        Use simulate-blast-radius to project downstream microservice impact across Atlassian Teamwork Graph for Latency Injection, AZ Blackhole, DB Read-Replica Failover, or Cache Eviction Storm experiments, surface owning Jira squads and open SEV-1/SEV-2 collisions, and compute safe canary traffic parameters.
+        Use issue-gameday-clearance only when explicitly requested to seal an SRE Lead and Service Owner dual-quorum GameDay Clearance into the FIPS 180-4 SHA-256 hash-chained GameDay Audit Ledger.
+        Never bypass a failing error-budget, blast-radius, auto-abort tripwire, open SEV-1/SEV-2 collision, or untested kill-switch gate, never allow experiment author self-approval, and always cite exact service IDs, SLO metrics, incident keys, and SHA-256 hashes.
+      conversationStarters:
+        - Evaluate all 6 SRE GameDay safety gates for CHAOS-412
+        - Simulate Teamwork Graph blast radius for CHAOS-412 at 5% canary
+        - Issue dual-quorum GameDay clearance for CHAOS-419
+      actions:
+        - evaluate-gameday-gate
+        - simulate-blast-radius
+        - issue-gameday-clearance
+      skills:
+        - chaosguard-sre-skill
+
+  rovo:skill:
+    - key: chaosguard-sre-skill
+      source:
+        dir: skills/chaosguard-sre-skill
+      dependencies:
+        tools:
+          - evaluate-gameday-gate
+          - simulate-blast-radius
+          - issue-gameday-clearance
+
+  rovo:mcp:
+    - key: chaosguard-mcp-server
+      name: ChaosGuard Rovo MCP Server
+      tools:
+        - evaluate-gameday-gate
+        - simulate-blast-radius
+        - issue-gameday-clearance
+
+  action:
+    - key: evaluate-gameday-gate
+      name: Evaluate GameDay Gate
+      function: eval-gameday-fn
+      actionVerb: GET
+      description: Evaluates an SRE GameDay experiment across all 6 safety gates (error budget and burn rate, blast-radius cap, auto-abort tripwires, Teamwork Graph SEV collision, kill-switch drill, and dual-quorum sign-off).
+      inputs:
+        experimentOrIssueKey:
+          title: Experiment ID or Jira GameDay Ticket Key
+          type: string
+          required: true
+          description: Experiment ID or Jira GameDay ticket key (e.g. CHAOS-412, CHAOS-419, CHAOS-425, CHAOS-407).
+
+    - key: simulate-blast-radius
+      name: Simulate Blast Radius
+      function: simulate-blast-fn
+      actionVerb: GET
+      description: Traverses Teamwork Graph dependencies for a fault target, projects affected RPS across upstream and downstream services, flags open SEV-1/2 collisions, and recommends safe canary limits.
+      inputs:
+        experimentOrIssueKey:
+          title: Experiment ID or Jira GameDay Ticket Key
+          type: string
+          required: true
+          description: Experiment ID or Jira GameDay ticket key to simulate.
+        canaryTrafficPct:
+          title: Simulated Canary Traffic Percentage
+          type: number
+          required: false
+          description: Optional candidate canary traffic percentage (e.g. 5 or 10) to simulate blast-radius RPS reduction.
+        faultType:
+          title: Fault Injection Mode
+          type: string
+          required: false
+          description: Optional fault injection type (AZ_BLACKHOLE, LATENCY_INJECTION, DB_REPLICA_FAILOVER, CACHE_EVICTION_STORM).
+
+    - key: issue-gameday-clearance
+      name: Issue GameDay Clearance
+      function: issue-clearance-fn
+      actionVerb: CREATE
+      description: Seals an SRE Lead and Service Owner dual-quorum GameDay Clearance into the FIPS 180-4 SHA-256 ledger once all 5 technical safety gates pass, enforcing strict separation of duties.
+      inputs:
+        experimentOrIssueKey:
+          title: Experiment ID or Jira GameDay Ticket Key
+          type: string
+          required: true
+          description: Experiment ID or Jira GameDay ticket key receiving clearance.
+        sreLeadId:
+          title: SRE Lead Account ID
+          type: string
+          required: true
+          description: Atlassian account ID of the approving SRE Lead.
+        sreLeadName:
+          title: SRE Lead Name
+          type: string
+          required: true
+          description: Display name of the approving SRE Lead.
+        serviceOwnerId:
+          title: Service Owner Account ID
+          type: string
+          required: true
+          description: Atlassian account ID of the approving Service Owner (must differ from SRE Lead and experiment author).
+        serviceOwnerName:
+          title: Service Owner Name
+          type: string
+          required: true
+          description: Display name of the approving Service Owner.
+        clearanceRemarks:
+          title: GameDay Clearance Remarks
+          type: string
+          required: true
+          description: Specific maintenance window, pager coverage, and kill-switch verification remarks.
+        postJiraComment:
+          title: Post Jira Comment
+          type: boolean
+          required: false
+          description: Whether to post an Atlassian Document Format GameDay Clearance Brief comment to the Jira issue.
+
+  trigger:
+    - key: chaosguard-issue-gameday-trigger
+      function: gameday-trigger-fn
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+
+  webtrigger:
+    - key: chaosguard-mcp-webtrigger
+      function: mcp-webtrigger-fn
+
+  function:
+    - key: chaosguard-resolver
+      handler: index.handler
+    - key: eval-gameday-fn
+      handler: index.evaluateGameDayGateAction
+    - key: simulate-blast-fn
+      handler: index.simulateBlastRadiusAction
+    - key: issue-clearance-fn
+      handler: index.issueGameDayClearanceAction
+    - key: gameday-trigger-fn
+      handler: index.onJiraIssueEvent
+    - key: mcp-webtrigger-fn
+      handler: index.mcpWebtriggerHandler
+
+resources:
+  - key: chaosguard-ui
+    path: static/dist
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:jira-user
+    - write:jira-work
+    - read:confluence-content.all
+    - storage:app
+    - read:graph:issue:jira
+    - read:graph:issue-comment:jira
+    - read:graph:issue-remote-link:jira
+    - read:graph:project:jira
+    - read:graph:page:confluence
+    - read:graph:team:atlassian
+    - read:graph:user:atlassian

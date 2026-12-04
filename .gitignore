@@ -1,0 +1,11 @@
+node_modules/
+static/dist/
+dist/
+coverage/
+.env
+.env.*
+demo/*.mp4
+demo/*.webm
+*.log
+.DS_Store
+Thumbs.db
